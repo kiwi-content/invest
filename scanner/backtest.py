@@ -82,9 +82,12 @@ def stats(d):
     }
 
 
-def report(d):
+def report(d, source=None):
     out = {"from": d.signal.min().date().isoformat(), "to": d.signal.max().date().isoformat(), **stats(d)}
     out["by_year"] = {str(y): stats(g) for y, g in d.groupby(d.signal.dt.year)}
+    if source is not None:
+        group = np.where(d.ticker.map(source) == "r2000", "러셀 2000", "S&P 500, 나스닥 100")
+        out["by_index"] = {k: stats(g) for k, g in d.groupby(group)}
     if len(d) >= 30:
         third = pd.qcut(d.score.rank(method="first"), 3, labels=["점수 하위", "점수 중위", "점수 상위"])
         out["by_score"] = {k: stats(g) for k, g in d.groupby(third, observed=True)}
@@ -98,12 +101,12 @@ def main():
     d = simulate(panel)
     if d.empty:
         raise SystemExit("조건에 맞는 매매가 없습니다.")
-    rep = report(d)
+    rep = report(d, names["source"])
     OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
     d.to_csv(OUT.parent.parent / "data" / "trades.csv", index=False, float_format="%.4f")
 
     head = ["trades", "win_rate", "avg_r", "profit_factor", "avg_return", "avg_spy", "avg_days"]
-    table = pd.DataFrame({"전체": stats(d), **rep["by_year"], **rep.get("by_score", {})}).T[head]
+    table = pd.DataFrame({"전체": stats(d), **rep["by_year"], **rep["by_index"], **rep.get("by_score", {})}).T[head]
     table.columns = ["매매수", "승률", "평균R", "손익비율", "평균수익", "같은기간SPY", "보유일"]
     print(f"\n{rep['from']} ~ {rep['to']}\n{table.to_string()}")
     print("\n주의: 지금 지수에 남아 있는 종목만으로 계산해 실제보다 좋게 나옵니다(생존 편향).")

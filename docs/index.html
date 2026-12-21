@@ -198,6 +198,7 @@ async function start() {
     const r = await fetch("backtest.json", {cache: "no-store"});
     if (!r.ok) return;
     const b = await r.json();
+    if (b.avg_r <= 0) note("이 규칙은 과거 5년 백테스트에서 손실이었습니다. 아래 성과를 먼저 확인하세요.");
     $("back").prepend(el("h2", "", "이 규칙의 과거 성과"),
       el("p", "", `${b.from.slice(0, 7)}부터 ${b.to.slice(0, 7)}까지 매매 ${b.trades.toLocaleString()}회, 승률 ${pct(b.win_rate)}, 매매당 평균 ${b.avg_r >= 0 ? "+" : ""}${b.avg_r.toFixed(2)}R. 평균 수익률은 ${signed(b.avg_return)}, 같은 날짜에 SPY를 보유했다면 ${signed(b.avg_spy)}입니다.`),
       el("p", "", "지금 지수에 남아 있는 종목만으로 계산해 실제보다 좋게 나옵니다."));

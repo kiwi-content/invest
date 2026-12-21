@@ -113,13 +113,14 @@ def test_universe_parsing_and_fallback(tmp_path, monkeypatch):
     ndx = "<table><tr><th>Ticker</th><th>Company</th><th>ICB Industry</th></tr>" + "".join(
         f"<tr><td>A{chr(65 + i // 26)}{chr(65 + i % 26)}</td><td>x</td><td>Technology</td></tr>" for i in range(100)) + "</table>"
     assert len(universe.parse_ndx(ndx)) == 100
+    assert universe.parse_ndx("Ticker,Company,GICS_Sector,GICS_Sub_Industry\n" + "AAPL,Apple,Technology,x\n" * 95).ticker.tolist() == ["AAPL"]
     assert universe.parse_sp500("Symbol,Security,GICS Sector\nBRK.B,Berkshire,Financials\n").ticker[0] == "BRK-B"
 
     monkeypatch.setattr(universe, "MIN_ROWS", {"sp500": 1, "ndx100": 90, "r2000": 1})
     pages = {universe.SP500_URL: "Symbol,Security,GICS Sector\nBRK.B,Berkshire,Financials\n",
-             universe.NDX_URL: ndx, universe.IWM_URL: IWM}
+             universe.NDX_URLS[1]: ndx, universe.IWM_URL: IWM}
     cache = tmp_path / "u.csv"
-    u, w = universe.load_universe(pages.__getitem__, cache)
+    u, w = universe.load_universe(pages.__getitem__, cache)  # 첫 주소가 실패해도 다음 주소로
     assert len(u) == 103 and not w
 
     def broken(url):

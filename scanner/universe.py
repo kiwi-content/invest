@@ -11,7 +11,12 @@ CACHE = Path(__file__).resolve().parent.parent / "data" / "universe.csv"
 COLUMNS = ["ticker", "name", "sector", "source"]
 
 SP500_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
-NDX_URL = "https://en.wikipedia.org/wiki/Nasdaq-100"
+# 위키백과의 종목 표가 본문과 목록 문서 사이를 옮겨 다녀서 차례로 확인합니다.
+NDX_URLS = [
+    "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",
+    "https://en.wikipedia.org/wiki/Nasdaq-100",
+    "https://raw.githubusercontent.com/Gary-Strauss/NASDAQ100_Constituents/HEAD/data/nasdaq100_constituents.csv",
+]
 IWM_URL = "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/latest-holdings.csv"
 
 SOURCES = {"sp500": "S&P 500", "ndx100": "나스닥 100", "r2000": "러셀 2000"}
@@ -29,7 +34,7 @@ SECTOR_FIX = {
 
 
 def _get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "setup-scanner/1.0 (personal use)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "setup-scanner/1.0 (https://github.com/kiwi-content/invest)"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode("utf-8-sig", errors="replace")
 
@@ -52,8 +57,12 @@ def parse_sp500(text):
     return _frame(df[["Symbol", "Security", "GICS Sector"]].values.tolist(), "sp500")
 
 
-def parse_ndx(html):
-    for t in pd.read_html(io.StringIO(html)):
+def parse_ndx(text):
+    if text.startswith("Ticker,"):
+        tables = [pd.read_csv(io.StringIO(text))]
+    else:
+        tables = pd.read_html(io.StringIO(text))
+    for t in tables:
         cols = [str(c) for c in t.columns]
         symbol = next((c for c in cols if c in ("Ticker", "Symbol")), None)
         sector = next((c for c in cols if "Industry" in c or "Sector" in c), None)
@@ -86,21 +95,29 @@ def parse_iwm(text):
     return _frame(rows, "r2000")
 
 
-LOADERS = {"sp500": (SP500_URL, parse_sp500), "ndx100": (NDX_URL, parse_ndx), "r2000": (IWM_URL, parse_iwm)}
+LOADERS = {"sp500": ([SP500_URL], parse_sp500), "ndx100": (NDX_URLS, parse_ndx), "r2000": ([IWM_URL], parse_iwm)}
+
+
+def _fetch(key, urls, parse, get):
+    for url in urls:
+        try:
+            df = parse(get(url))
+            if len(df) < MIN_ROWS[key]:
+                raise ValueError(f"{len(df)}개뿐")
+            return df
+        except Exception as e:
+            print(f"[구성종목] {SOURCES[key]} 실패 ({url}): {e}")
+    return None
 
 
 def load_universe(get=_get, cache=CACHE):
     """(구성종목 표, 경고 목록). 목록을 새로 못 받으면 지난번에 저장한 목록을 씁니다."""
     old = pd.read_csv(cache, keep_default_na=False) if cache.exists() else pd.DataFrame(columns=COLUMNS)
     parts, warnings = [], []
-    for key, (url, parse) in LOADERS.items():
-        try:
-            df = parse(get(url))
-            if len(df) < MIN_ROWS[key]:
-                raise ValueError(f"{len(df)}개뿐")
-        except Exception as e:
+    for key, (urls, parse) in LOADERS.items():
+        df = _fetch(key, urls, parse, get)
+        if df is None:
             df = old[old["source"] == key]
-            print(f"[구성종목] {SOURCES[key]} 실패: {e}")
             if df.empty:
                 warnings.append(f"{SOURCES[key]} 목록을 받지 못해 이번 스캔에서 빠졌습니다.")
             else:
