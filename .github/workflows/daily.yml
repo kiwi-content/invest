@@ -1,0 +1,53 @@
+name: 매일 스캔
+
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"   # 월-금 22:17 UTC = 한국 시간 화-토 오전 7:17
+    - cron: "43 2 * * 6"      # 토요일 02:43 UTC, 백테스트 갱신
+  workflow_dispatch:
+    inputs:
+      backtest:
+        description: 백테스트도 실행 (시간이 더 걸림)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scan
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 스캔
+        if: github.event.schedule != '43 2 * * 6'
+        run: python -m scanner.scan
+      - name: 백테스트
+        if: github.event.schedule == '43 2 * * 6' || inputs.backtest
+        run: python -m scanner.backtest
+      - name: 결과 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs data
+          git diff --cached --quiet || git commit -m "스캔 결과 $(date -u +%F)"
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: pages
+        uses: actions/deploy-pages@v5

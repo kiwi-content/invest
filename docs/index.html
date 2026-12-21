@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>셋업 스캐너</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1620">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ground:#fff;--ink:#17223b;--muted:#5c687d;--line:#dde2ea;--fill:#eef1f6;--up:#0a7a4d;--down:#c0332a;--warn:#8f5200;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ground:#0f1620;--ink:#e7ecf4;--muted:#98a4b8;--line:#273243;--fill:#1b2533;--up:#45c08a;--down:#f0766c;--warn:#e0a44b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+.page{max-width:600px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:26px;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin:0}
+.lede{margin:6px 0 0;color:var(--muted)}
+.note{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--warn);background:var(--fill);font-size:14px}
+.tabs{display:flex;gap:24px;margin-top:20px;border-bottom:1px solid var(--line)}
+.tabs button{all:unset;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink)!important;outline-offset:3px}
+.stock{padding:22px 0 20px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ticker{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.2}
+.score{white-space:nowrap;color:var(--muted);font-size:14px}
+.score b{font-size:20px;font-weight:700;color:var(--ink);margin-left:4px}
+.name{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.signs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;font-weight:600}
+.signs .w{color:var(--warn)}
+.plan{display:block;width:100%;margin:12px 0 10px;overflow:visible}
+.plan .k{font-size:12px;font-weight:500}
+.plan .v{font-size:17px;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:650}
+.pick{flex:none;font:inherit;font-weight:650;cursor:pointer;min-height:44px;padding:0 18px;border-radius:6px;border:1.5px solid var(--ink);background:none;color:var(--ink)}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.pick.quiet{border-color:var(--line);color:var(--muted)}
+.empty{padding:36px 0;color:var(--muted)}
+.track{display:block;width:100%;margin:12px 0 8px;overflow:visible}
+.track text{font-size:13px;font-weight:600}
+.back{margin-top:28px;font-size:14px;color:var(--muted)}
+.back h2{font-size:16px;color:var(--ink);margin:0 0 4px}
+.back p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1 id="title">불러오는 중</h1>
+    <p class="lede" id="lede"></p>
+    <div id="notes"></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-list" aria-controls="view" aria-selected="true">셋업</button>
+    <button role="tab" id="t-mine" aria-controls="view" aria-selected="false">채택</button>
+  </div>
+  <section id="view" role="tabpanel" aria-labelledby="t-list"></section>
+  <section class="back" id="back"></section>
+</main>
+<script>
+const KEY = "setup-scanner:adopted";
+const $ = id => document.getElementById(id);
+const money = x => x.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+const signed = x => (x >= 0 ? "+" : "") + pct(x);
+const day = iso => { const [, m, d] = iso.split("-"); return `${+m}월 ${+d}일`; };
+let data = null, tab = "list", adopted = [];
+try { adopted = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(adopted)); } catch {} };
+const has = x => adopted.some(a => a.ticker === x.ticker && a.asof === data.asof);
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function svg(tag, attrs, text) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+
+/* 최근 60일 종가 옆에 세 가격을 실제 높이대로 놓아, 초록과 빨강의 높이 비가 곧 손익비가 된다 */
+function plan(x, width) {
+  const H = 164, pad = 12, labelW = 104, edge = width - labelW, chart = edge - 46;
+  const all = [...x.closes, x.entry, x.target, x.stop], lo = Math.min(...all), hi = Math.max(...all);
+  const y = v => pad + (hi - v) / (hi - lo || 1) * (H - 2 * pad);
+  const s = svg("svg", {class: "plan", viewBox: `0 0 ${width} ${H}`, height: H, role: "img",
+    "aria-label": `진입가 ${money(x.entry)}, 목표가 ${money(x.target)}, 손절가 ${money(x.stop)}`});
+  s.append(svg("rect", {x: chart, y: y(x.target), width: edge - chart, height: y(x.entry) - y(x.target), fill: "var(--up)", opacity: .16}));
+  s.append(svg("rect", {x: chart, y: y(x.entry), width: edge - chart, height: y(x.stop) - y(x.entry), fill: "var(--down)", opacity: .2}));
+  const step = chart / (x.closes.length - 1);
+  s.append(svg("path", {d: x.closes.map((c, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)} ${y(c).toFixed(1)}`).join(""),
+    fill: "none", stroke: "var(--ink)", "stroke-width": 1.75, "stroke-linejoin": "round"}));
+  const rows = [["목표가", x.target, "var(--up)"], ["진입가", x.entry, "var(--ink)"], ["손절가", x.stop, "var(--down)"]];
+  const gap = 44, at = rows.map(r => y(r[1]));
+  at[0] = Math.max(at[0], 18); at[2] = Math.min(at[2], H - 20);
+  at[1] = Math.min(Math.max(at[1], at[0] + gap), H - 20 - gap);
+  at[0] = Math.min(at[0], at[1] - gap); at[2] = Math.max(at[2], at[1] + gap);
+  rows.forEach(([k, v, color], i) => {
+    s.append(svg("path", {d: `M${chart} ${y(v)}H${edge}L${edge + 10} ${at[i]}`, fill: "none", stroke: color, "stroke-width": 1.5}));
+    s.append(svg("text", {class: "k", x: edge + 15, y: at[i] - 5, fill: "var(--muted)"}, k));
+    s.append(svg("text", {class: "v", x: edge + 15, y: at[i] + 13, fill: color}, money(v)));
+  });
+  return s;
+}
+
+/* 채택한 종목: 손절가와 목표가 사이에서 지금 어디쯤인지 */
+function track(a, last, width) {
+  const s = svg("svg", {class: "track", viewBox: `0 0 ${width} 62`, height: 62, role: "img",
+    "aria-label": `손절가 ${money(a.stop)}, 진입가 ${money(a.entry)}, 목표가 ${money(a.target)}`});
+  const at = v => Math.min(1, Math.max(0, (v - a.stop) / (a.target - a.stop))) * (width - 12) + 6;
+  s.append(svg("path", {d: `M6 24H${at(a.entry)}`, stroke: "var(--down)", "stroke-width": 4, opacity: .45}));
+  s.append(svg("path", {d: `M${at(a.entry)} 24H${width - 6}`, stroke: "var(--up)", "stroke-width": 4, opacity: .45}));
+  s.append(svg("path", {d: `M${at(a.entry)} 16V32`, stroke: "var(--ink)", "stroke-width": 1.5}));
+  if (last != null) s.append(svg("circle", {cx: at(last), cy: 24, r: 6, fill: "var(--ink)"}));
+  s.append(svg("text", {x: 0, y: 54, fill: "var(--down)"}, money(a.stop)));
+  s.append(svg("text", {x: Math.min(Math.max(at(a.entry), width * .43), width * .6), y: 54, fill: "var(--ink)", "text-anchor": "middle"}, "진입 " + money(a.entry)));
+  s.append(svg("text", {x: width, y: 54, fill: "var(--up)", "text-anchor": "end"}, money(a.target)));
+  return s;
+}
+
+function fact(label, value) { const e = el("span"); e.append(label + " "); e.append(el("b", "", value)); return e; }
+
+function row(x, width) {
+  const e = el("article", "stock"), top = el("div", "top"), sc = el("div", "score", "점수");
+  sc.append(el("b", "", x.score.toFixed(1)));
+  top.append(el("h2", "ticker", x.ticker), sc);
+  const signs = el("div", "signs");
+  signs.append(el("span", "", x.setup), ...x.warnings.map(w => el("span", "w", w)));
+  const facts = el("div", "facts");
+  facts.append(fact("손익비", x.rr.toFixed(2) + "R"), fact("위험", pct(x.risk)));
+  if (x.known) facts.append(fact("재무", `${x.passed}/${x.known}`));
+  if (x.sector) facts.append(el("span", "", x.sector));
+  const b = el("button", "pick"), foot = el("div", "foot");
+  const paint = () => { const on = has(x); b.setAttribute("aria-pressed", on); b.textContent = on ? "채택됨" : "채택"; };
+  b.onclick = () => {
+    if (has(x)) adopted = adopted.filter(a => !(a.ticker === x.ticker && a.asof === data.asof));
+    else adopted.unshift({ticker: x.ticker, name: x.name, asof: data.asof, entry: x.entry, target: x.target, stop: x.stop});
+    save(); paint(); counts();
+  };
+  paint(); foot.append(facts, b);
+  e.append(top, el("div", "name", x.name), signs, plan(x, width), foot);
+  return e;
+}
+
+function mine(a, width) {
+  const e = el("article", "stock"), top = el("div", "top"), last = data.last[a.ticker];
+  top.append(el("h2", "ticker", a.ticker), el("div", "score", `${day(a.asof)} 채택`));
+  const facts = el("div", "facts"), foot = el("div", "foot");
+  if (last == null) facts.append(el("span", "", "최근 종가를 받지 못했습니다"));
+  else {
+    facts.append(fact("종가", money(last)), fact("진입가 대비", signed(last / a.entry - 1)));
+    if (last >= a.target) facts.append(el("b", "", "목표가 도달"));
+    if (last <= a.stop) facts.append(el("b", "", "손절가 이탈"));
+  }
+  const b = el("button", "pick quiet", "빼기");
+  b.onclick = () => { adopted = adopted.filter(z => z !== a); save(); draw(); };
+  foot.append(facts, b);
+  e.append(top, el("div", "name", a.name), track(a, last, width), foot);
+  return e;
+}
+
+function counts() { $("t-list").textContent = `셋업 ${data.items.length}`; $("t-mine").textContent = `채택 ${adopted.length}`; }
+
+function draw() {
+  const v = $("view"), width = v.clientWidth;
+  counts();
+  $("t-list").setAttribute("aria-selected", tab === "list");
+  $("t-mine").setAttribute("aria-selected", tab === "mine");
+  v.setAttribute("aria-labelledby", tab === "list" ? "t-list" : "t-mine");
+  const items = tab === "list" ? data.items.map(x => row(x, width)) : adopted.map(a => mine(a, width));
+  if (!items.length) items.push(el("p", "empty", tab === "list"
+    ? "이날은 조건에 맞는 종목이 없습니다. 다음 장이 끝나면 다시 확인합니다."
+    : "셋업 탭에서 채택을 누르면 여기에 모이고, 매일 종가와 비교합니다."));
+  v.replaceChildren(...items);
+}
+
+function note(text) { $("notes").append(el("p", "note", text)); }
+
+async function start() {
+  try {
+    const r = await fetch("data.json", {cache: "no-store"});
+    if (!r.ok) throw 0;
+    data = await r.json();
+  } catch {
+    $("title").textContent = "아직 스캔 결과가 없습니다";
+    $("lede").textContent = "GitHub 저장소의 Actions에서 '매일 스캔'을 한 번 실행하세요.";
+    document.querySelector(".tabs").hidden = true; document.querySelector(".tabs").style.display = "none";
+    return;
+  }
+  $("title").textContent = `${day(data.asof)} 마감 셋업`;
+  $("lede").textContent = `${data.scanned.toLocaleString()}개 종목 중 ${data.found}개가 조건에 맞습니다.`
+    + (data.found > data.items.length ? ` 점수가 높은 ${data.items.length}개를 보여줍니다.` : "");
+  const age = Math.floor((Date.now() - new Date(data.updated)) / 864e5);
+  if (age >= 4) note(`마지막 스캔이 ${age}일 전입니다. GitHub의 Actions에서 실행이 멈췄는지 확인하세요.`);
+  data.warnings.forEach(note);
+  draw();
+  $("back").append(el("p", "", "진입가는 신호일 고가 돌파 가격이고, 다음 거래일 하루만 유효합니다. 참고 자료이며 투자 판단은 본인 책임입니다."));
+  try {
+    const r = await fetch("backtest.json", {cache: "no-store"});
+    if (!r.ok) return;
+    const b = await r.json();
+    $("back").prepend(el("h2", "", "이 규칙의 과거 성과"),
+      el("p", "", `${b.from.slice(0, 7)}부터 ${b.to.slice(0, 7)}까지 매매 ${b.trades.toLocaleString()}회, 승률 ${pct(b.win_rate)}, 매매당 평균 ${b.avg_r >= 0 ? "+" : ""}${b.avg_r.toFixed(2)}R. 평균 수익률은 ${signed(b.avg_return)}, 같은 날짜에 SPY를 보유했다면 ${signed(b.avg_spy)}입니다.`),
+      el("p", "", "지금 지수에 남아 있는 종목만으로 계산해 실제보다 좋게 나옵니다."));
+  } catch {}
+}
+$("t-list").onclick = () => { tab = "list"; data && draw(); };
+$("t-mine").onclick = () => { tab = "mine"; data && draw(); };
+let w = innerWidth;
+addEventListener("resize", () => { if (data && innerWidth !== w) { w = innerWidth; draw(); } });
+start();
+</script>
+</body>
+</html>
