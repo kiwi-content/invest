@@ -502,6 +502,107 @@ YUM,Yum! Brands,Consumer Discretionary,sp500
 ZBRA,Zebra Technologies,Information Technology,sp500
 ZBH,Zimmer Biomet,Health Care,sp500
 ZTS,Zoetis,Health Care,sp500
+ADBE,Adobe Inc.,Information Technology,ndx100
+AMD,Advanced Micro Devices,Information Technology,ndx100
+ABNB,Airbnb,Consumer Discretionary,ndx100
+GOOGL,Alphabet Inc. (Class A),Information Technology,ndx100
+GOOG,Alphabet Inc. (Class C),Information Technology,ndx100
+AMZN,Amazon,Consumer Discretionary,ndx100
+AEP,American Electric Power,Utilities,ndx100
+AMGN,Amgen,Health Care,ndx100
+ADI,Analog Devices,Information Technology,ndx100
+ANT,Anthropic,Information Technology,ndx100
+AAPL,Apple Inc.,Information Technology,ndx100
+AMAT,Applied Materials,Information Technology,ndx100
+APP,AppLovin,Information Technology,ndx100
+ARM,Arm Holdings,Information Technology,ndx100
+ASML,ASML Holding,Information Technology,ndx100
+ALAB,Astera Labs,Information Technology,ndx100
+ADSK,Autodesk,Information Technology,ndx100
+ADP,Automatic Data Processing,Industrials,ndx100
+AXON,Axon Enterprise,Industrials,ndx100
+BKR,Baker Hughes,Energy,ndx100
+BKNG,Booking Holdings,Consumer Discretionary,ndx100
+AVGO,Broadcom,Information Technology,ndx100
+CDNS,Cadence Design Systems,Information Technology,ndx100
+CTAS,Cintas,Industrials,ndx100
+CSCO,Cisco,Communication Services,ndx100
+CCEP,Coca-Cola Europacific Partners,Consumer Staples,ndx100
+CMCSA,Comcast,Communication Services,ndx100
+CEG,Constellation Energy,Utilities,ndx100
+CPRT,Copart,Consumer Discretionary,ndx100
+COST,Costco,Consumer Discretionary,ndx100
+CRWD,CrowdStrike,Information Technology,ndx100
+CSX,CSX Corporation,Industrials,ndx100
+DDOG,Datadog,Information Technology,ndx100
+FANG,Diamondback Energy,Energy,ndx100
+DASH,DoorDash,Information Technology,ndx100
+EXC,Exelon,Utilities,ndx100
+FAST,Fastenal,Industrials,ndx100
+FER,Ferrovial,Industrials,ndx100
+FTNT,Fortinet,Information Technology,ndx100
+GEHC,GE HealthCare,Health Care,ndx100
+GM,General Motors,Consumer Discretionary,ndx100
+GILD,Gilead Sciences,Health Care,ndx100
+HLT,Hilton Worldwide,Consumer Discretionary,ndx100
+HONA,Honeywell Aerospace,Industrials,ndx100
+HON,Honeywell Technologies,Industrials,ndx100
+IDXX,Idexx Laboratories,Health Care,ndx100
+INTC,Intel,Information Technology,ndx100
+INTU,Intuit,Information Technology,ndx100
+ISRG,Intuitive Surgical,Health Care,ndx100
+KDP,Keurig Dr Pepper,Consumer Staples,ndx100
+KMB,Kimberly-Clark,Consumer Staples,ndx100
+KLAC,KLA Corporation,Information Technology,ndx100
+LRCX,Lam Research,Information Technology,ndx100
+LIN,Linde plc,Materials,ndx100
+LITE,Lumentum,Information Technology,ndx100
+MAR,Marriott International,Consumer Discretionary,ndx100
+MRVL,Marvell Technology,Information Technology,ndx100
+MDLN,Medline Inc.,Health Care,ndx100
+MELI,Mercado Libre,Consumer Discretionary,ndx100
+META,Meta Platforms,Information Technology,ndx100
+MU,Micron Technology,Information Technology,ndx100
+MSFT,Microsoft,Information Technology,ndx100
+MSTR,MicroStrategy,Information Technology,ndx100
+MRNA,Moderna,Health Care,ndx100
+MDLZ,Mondelez International,Consumer Staples,ndx100
+MPWR,Monolithic Power Systems,Information Technology,ndx100
+MNST,Monster Beverage,Consumer Staples,ndx100
+NBIS,Nebius Group,Information Technology,ndx100
+NFLX,"Netflix, Inc.",Consumer Discretionary,ndx100
+NVDA,Nvidia,Information Technology,ndx100
+NXPI,NXP Semiconductors,Information Technology,ndx100
+ORLY,O'Reilly Automotive,Consumer Discretionary,ndx100
+PCAR,Paccar,Consumer Discretionary,ndx100
+PLTR,Palantir Technologies,Information Technology,ndx100
+PANW,Palo Alto Networks,Information Technology,ndx100
+PAYX,Paychex,Industrials,ndx100
+PYPL,PayPal,Industrials,ndx100
+PDD,PDD Holdings,Information Technology,ndx100
+PEP,PepsiCo,Consumer Staples,ndx100
+QCOM,Qualcomm,Information Technology,ndx100
+REGN,Regeneron Pharmaceuticals,Health Care,ndx100
+RKLB,Rocket Lab,Industrials,ndx100
+ROP,Roper Technologies,Information Technology,ndx100
+ROST,Ross Stores,Consumer Discretionary,ndx100
+SNDK,Sandisk,Information Technology,ndx100
+STX,Seagate Technology,Information Technology,ndx100
+SHOP,Shopify,Information Technology,ndx100
+SPCX,SpaceX,Communication Services,ndx100
+SBUX,Starbucks,Consumer Discretionary,ndx100
+SNPS,Synopsys,Information Technology,ndx100
+TMUS,T-Mobile US,Communication Services,ndx100
+TTWO,Take-Two Interactive,Consumer Discretionary,ndx100
+TER,Teradyne,Information Technology,ndx100
+TSLA,"Tesla, Inc.",Consumer Discretionary,ndx100
+TXN,Texas Instruments,Information Technology,ndx100
+TRI,Thomson Reuters,Information Technology,ndx100
+VRTX,Vertex Pharmaceuticals,Health Care,ndx100
+WMT,Walmart,Consumer Discretionary,ndx100
+WDC,Western Digital,Information Technology,ndx100
+WDAY,"Workday, Inc.",Information Technology,ndx100
+XEL,Xcel Energy,Utilities,ndx100
 ALKS,Alkermes,Health Care,r2000
 TGTX,Tg Therapeutics,Health Care,r2000
 CTRE,Caretrust Reit,Real Estate,r2000

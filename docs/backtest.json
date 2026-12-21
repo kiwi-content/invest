@@ -1,94 +1,114 @@
 {
  "from": "2021-08-31",
  "to": "2026-12-16",
- "trades": 13398,
- "win_rate": 0.2918,
- "avg_r": -0.16,
+ "trades": 13502,
+ "win_rate": 0.2923,
+ "avg_r": -0.158,
  "profit_factor": 0.81,
- "avg_return": -0.0048,
+ "avg_return": -0.0047,
  "avg_spy": 0.0038,
  "avg_days": 7.9,
  "by_year": {
   "2021": {
-   "trades": 941,
-   "win_rate": 0.2274,
-   "avg_r": -0.432,
-   "profit_factor": 0.53,
-   "avg_return": -0.0136,
-   "avg_spy": 0.0006,
+   "trades": 945,
+   "win_rate": 0.2265,
+   "avg_r": -0.438,
+   "profit_factor": 0.52,
+   "avg_return": -0.0138,
+   "avg_spy": 0.0005,
    "avg_days": 7.0
   },
   "2022": {
-   "trades": 1150,
-   "win_rate": 0.2313,
-   "avg_r": -0.423,
+   "trades": 1153,
+   "win_rate": 0.2324,
+   "avg_r": -0.419,
    "profit_factor": 0.53,
-   "avg_return": -0.0129,
+   "avg_return": -0.0127,
    "avg_spy": -0.0076,
    "avg_days": 7.7
   },
   "2023": {
-   "trades": 2005,
-   "win_rate": 0.2733,
-   "avg_r": -0.224,
+   "trades": 2030,
+   "win_rate": 0.2744,
+   "avg_r": -0.22,
    "profit_factor": 0.74,
-   "avg_return": -0.0068,
-   "avg_spy": 0.0042,
+   "avg_return": -0.0067,
+   "avg_spy": 0.0041,
    "avg_days": 7.8
   },
   "2024": {
-   "trades": 3970,
-   "win_rate": 0.3406,
-   "avg_r": 0.029,
+   "trades": 3994,
+   "win_rate": 0.3408,
+   "avg_r": 0.03,
    "profit_factor": 1.04,
    "avg_return": 0.0022,
    "avg_spy": 0.0093,
    "avg_days": 8.2
   },
   "2025": {
-   "trades": 2210,
-   "win_rate": 0.309,
-   "avg_r": -0.09,
+   "trades": 2246,
+   "win_rate": 0.3099,
+   "avg_r": -0.084,
    "profit_factor": 0.89,
-   "avg_return": -0.0033,
+   "avg_return": -0.0032,
    "avg_spy": 0.0031,
    "avg_days": 8.2
   },
   "2026": {
-   "trades": 3122,
-   "win_rate": 0.271,
-   "avg_r": -0.231,
+   "trades": 3134,
+   "win_rate": 0.2712,
+   "avg_r": -0.23,
    "profit_factor": 0.72,
-   "avg_return": -0.0077,
+   "avg_return": -0.0076,
    "avg_spy": 0.0022,
    "avg_days": 7.7
   }
  },
+ "by_index": {
+  "S&P 500, 나스닥 100": {
+   "trades": 6387,
+   "win_rate": 0.3084,
+   "avg_r": -0.109,
+   "profit_factor": 0.87,
+   "avg_return": -0.0028,
+   "avg_spy": 0.0029,
+   "avg_days": 7.9
+  },
+  "러셀 2000": {
+   "trades": 7115,
+   "win_rate": 0.2777,
+   "avg_r": -0.202,
+   "profit_factor": 0.76,
+   "avg_return": -0.0064,
+   "avg_spy": 0.0046,
+   "avg_days": 7.9
+  }
+ },
  "by_score": {
   "점수 하위": {
-   "trades": 4466,
-   "win_rate": 0.3159,
-   "avg_r": -0.113,
+   "trades": 4501,
+   "win_rate": 0.3157,
+   "avg_r": -0.112,
    "profit_factor": 0.86,
    "avg_return": -0.003,
    "avg_spy": 0.0038,
-   "avg_days": 8.4
+   "avg_days": 8.3
   },
   "점수 중위": {
-   "trades": 4466,
-   "win_rate": 0.2882,
-   "avg_r": -0.18,
-   "profit_factor": 0.78,
+   "trades": 4500,
+   "win_rate": 0.2884,
+   "avg_r": -0.179,
+   "profit_factor": 0.79,
    "avg_return": -0.0048,
    "avg_spy": 0.0036,
    "avg_days": 8.0
   },
   "점수 상위": {
-   "trades": 4466,
-   "win_rate": 0.2712,
-   "avg_r": -0.188,
-   "profit_factor": 0.78,
-   "avg_return": -0.0065,
+   "trades": 4501,
+   "win_rate": 0.2726,
+   "avg_r": -0.183,
+   "profit_factor": 0.79,
+   "avg_return": -0.0063,
    "avg_spy": 0.004,
    "avg_days": 7.4
   }
