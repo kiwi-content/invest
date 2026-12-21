@@ -1,0 +1,96 @@
+{
+ "from": "2021-08-31",
+ "to": "2026-12-16",
+ "trades": 13398,
+ "win_rate": 0.2918,
+ "avg_r": -0.16,
+ "profit_factor": 0.81,
+ "avg_return": -0.0048,
+ "avg_spy": 0.0038,
+ "avg_days": 7.9,
+ "by_year": {
+  "2021": {
+   "trades": 941,
+   "win_rate": 0.2274,
+   "avg_r": -0.432,
+   "profit_factor": 0.53,
+   "avg_return": -0.0136,
+   "avg_spy": 0.0006,
+   "avg_days": 7.0
+  },
+  "2022": {
+   "trades": 1150,
+   "win_rate": 0.2313,
+   "avg_r": -0.423,
+   "profit_factor": 0.53,
+   "avg_return": -0.0129,
+   "avg_spy": -0.0076,
+   "avg_days": 7.7
+  },
+  "2023": {
+   "trades": 2005,
+   "win_rate": 0.2733,
+   "avg_r": -0.224,
+   "profit_factor": 0.74,
+   "avg_return": -0.0068,
+   "avg_spy": 0.0042,
+   "avg_days": 7.8
+  },
+  "2024": {
+   "trades": 3970,
+   "win_rate": 0.3406,
+   "avg_r": 0.029,
+   "profit_factor": 1.04,
+   "avg_return": 0.0022,
+   "avg_spy": 0.0093,
+   "avg_days": 8.2
+  },
+  "2025": {
+   "trades": 2210,
+   "win_rate": 0.309,
+   "avg_r": -0.09,
+   "profit_factor": 0.89,
+   "avg_return": -0.0033,
+   "avg_spy": 0.0031,
+   "avg_days": 8.2
+  },
+  "2026": {
+   "trades": 3122,
+   "win_rate": 0.271,
+   "avg_r": -0.231,
+   "profit_factor": 0.72,
+   "avg_return": -0.0077,
+   "avg_spy": 0.0022,
+   "avg_days": 7.7
+  }
+ },
+ "by_score": {
+  "점수 하위": {
+   "trades": 4466,
+   "win_rate": 0.3159,
+   "avg_r": -0.113,
+   "profit_factor": 0.86,
+   "avg_return": -0.003,
+   "avg_spy": 0.0038,
+   "avg_days": 8.4
+  },
+  "점수 중위": {
+   "trades": 4466,
+   "win_rate": 0.2882,
+   "avg_r": -0.18,
+   "profit_factor": 0.78,
+   "avg_return": -0.0048,
+   "avg_spy": 0.0036,
+   "avg_days": 8.0
+  },
+  "점수 상위": {
+   "trades": 4466,
+   "win_rate": 0.2712,
+   "avg_r": -0.188,
+   "profit_factor": 0.78,
+   "avg_return": -0.0065,
+   "avg_spy": 0.004,
+   "avg_days": 7.4
+  }
+ }
+}
