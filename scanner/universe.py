@@ -1,4 +1,4 @@
-"""S&P 500, 나스닥 100, 러셀 2000 구성종목을 모읍니다."""
+"""지수 구성종목과 과거 S&P 500 편입 기록을 모읍니다."""
 import csv
 import io
 import re
@@ -6,6 +6,8 @@ import urllib.request
 from pathlib import Path
 
 import pandas as pd
+
+from .config import INDEXES
 
 CACHE = Path(__file__).resolve().parent.parent / "data" / "universe.csv"
 COLUMNS = ["ticker", "name", "sector", "source"]
@@ -110,11 +112,12 @@ def _fetch(key, urls, parse, get):
     return None
 
 
-def load_universe(get=_get, cache=CACHE):
+def load_universe(get=_get, cache=CACHE, indexes=INDEXES):
     """(구성종목 표, 경고 목록). 목록을 새로 못 받으면 지난번에 저장한 목록을 씁니다."""
     old = pd.read_csv(cache, keep_default_na=False) if cache.exists() else pd.DataFrame(columns=COLUMNS)
     parts, warnings = [], []
-    for key, (urls, parse) in LOADERS.items():
+    for key in indexes:
+        urls, parse = LOADERS[key]
         df = _fetch(key, urls, parse, get)
         if df is None:
             df = old[old["source"] == key]
@@ -130,3 +133,24 @@ def load_universe(get=_get, cache=CACHE):
     cache.parent.mkdir(parents=True, exist_ok=True)
     full.to_csv(cache, index=False)
     return full.drop_duplicates("ticker").set_index("ticker"), warnings
+
+
+HISTORY_URL = "https://raw.githubusercontent.com/louissll/sp500-historical-constituents/HEAD/sp500_ticker_start_end.csv"
+
+
+def load_membership(since, get=_get):
+    """since 이후 S&P 500에 들어 있던 모든 종목과 편입 기간. 티커가 바뀐 회사는 마지막 티커로 찾습니다."""
+    df = pd.read_csv(io.StringIO(get(HISTORY_URL)), keep_default_na=False)
+    # 같은 회사가 티커를 바꾼 날 바로 이어지는 기록만 연결합니다(GOOG와 GOOGL처럼 함께 있는 종목은 그대로).
+    following = {(e, a): (t, b) for e, a, b, t in zip(df["entity_id"], df["start_date"], df["end_date"], df["ticker"])}
+
+    def latest(row):
+        ticker, end = row["ticker"], row["end_date"]
+        while end and (row["entity_id"], end) in following:
+            ticker, end = following[(row["entity_id"], end)]
+        return _yahoo(ticker)
+
+    df["ticker"] = df.apply(latest, axis=1)
+    df["start"] = pd.to_datetime(df["start_date"])
+    df["end"] = pd.to_datetime(df["end_date"].replace("", "2100-01-01"))   # end는 빠진 첫날
+    return df.loc[df["end"] > pd.Timestamp(since), ["ticker", "start", "end"]]

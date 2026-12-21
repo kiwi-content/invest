@@ -41,8 +41,14 @@ h1{font-size:26px;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin:
 .pick[aria-pressed=true]{background:var(--ink);color:var(--ground)}
 .pick.quiet{border-color:var(--line);color:var(--muted)}
 .empty{padding:36px 0;color:var(--muted)}
-.track{display:block;width:100%;margin:12px 0 8px;overflow:visible}
-.track text{font-size:13px;font-weight:600}
+.sum{margin:18px 0 0;padding:0 0 18px;border-bottom:1px solid var(--line);color:var(--muted)}
+.sum b{color:var(--ink)}
+.trade{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.trade .ticker{font-size:18px}
+.trade .state{text-align:right;font-weight:650}
+.trade .when,.trade .much{font-size:14px;color:var(--muted)}
+.trade .much{text-align:right}
+.gain{color:var(--up)}.loss{color:var(--down)}.now{color:var(--warn)}
 .back{margin-top:28px;font-size:14px;color:var(--muted)}
 .back h2{font-size:16px;color:var(--ink);margin:0 0 4px}
 .back p{margin:0 0 8px}
@@ -56,45 +62,43 @@ h1{font-size:26px;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin:
     <div id="notes"></div>
   </header>
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-list" aria-controls="view" aria-selected="true">셋업</button>
-    <button role="tab" id="t-mine" aria-controls="view" aria-selected="false">채택</button>
+    <button role="tab" id="t-list" aria-controls="view">신호</button>
+    <button role="tab" id="t-mine" aria-controls="view">채택</button>
+    <button role="tab" id="t-log" aria-controls="view">모의 기록</button>
   </div>
-  <section id="view" role="tabpanel" aria-labelledby="t-list"></section>
+  <section id="view" role="tabpanel"></section>
   <section class="back" id="back"></section>
 </main>
 <script>
-const KEY = "setup-scanner:adopted";
+const KEY = "setup-scanner:picks";
 const $ = id => document.getElementById(id);
 const money = x => x.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
-const signed = x => (x >= 0 ? "+" : "") + pct(x);
+const signed = (x, d = 1) => (x >= 0 ? "+" : "") + pct(x, d);
 const day = iso => { const [, m, d] = iso.split("-"); return `${+m}월 ${+d}일`; };
-let data = null, tab = "list", adopted = [];
-try { adopted = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(adopted)); } catch {} };
-const has = x => adopted.some(a => a.ticker === x.ticker && a.asof === data.asof);
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+let data = null, log = [], tab = "list", picks = [];
+try { picks = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {} };
+const id = (ticker, date) => ticker + " " + date;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function svg(tag, attrs, text) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
 
-/* 최근 60일 종가 옆에 세 가격을 실제 높이대로 놓아, 초록과 빨강의 높이 비가 곧 손익비가 된다 */
+/* 최근 60일 종가 끝에 종가와 지정가를 실제 높이대로 놓아, 얼마나 더 떨어져야 사는지 보인다 */
 function plan(x, width) {
-  const H = 164, pad = 12, labelW = 104, edge = width - labelW, chart = edge - 46;
-  const all = [...x.closes, x.entry, x.target, x.stop], lo = Math.min(...all), hi = Math.max(...all);
+  const H = 132, pad = 14, edge = width - 104, chart = edge - 40;
+  const all = [...x.closes, x.limit], lo = Math.min(...all), hi = Math.max(...all);
   const y = v => pad + (hi - v) / (hi - lo || 1) * (H - 2 * pad);
   const s = svg("svg", {class: "plan", viewBox: `0 0 ${width} ${H}`, height: H, role: "img",
-    "aria-label": `진입가 ${money(x.entry)}, 목표가 ${money(x.target)}, 손절가 ${money(x.stop)}`});
-  s.append(svg("rect", {x: chart, y: y(x.target), width: edge - chart, height: y(x.entry) - y(x.target), fill: "var(--up)", opacity: .16}));
-  s.append(svg("rect", {x: chart, y: y(x.entry), width: edge - chart, height: y(x.stop) - y(x.entry), fill: "var(--down)", opacity: .2}));
+    "aria-label": `종가 ${money(x.close)}, 지정가 ${money(x.limit)}`});
+  s.append(svg("rect", {x: chart, y: y(x.close), width: edge - chart, height: y(x.limit) - y(x.close), fill: "var(--up)", opacity: .16}));
   const step = chart / (x.closes.length - 1);
   s.append(svg("path", {d: x.closes.map((c, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)} ${y(c).toFixed(1)}`).join(""),
     fill: "none", stroke: "var(--ink)", "stroke-width": 1.75, "stroke-linejoin": "round"}));
-  const rows = [["목표가", x.target, "var(--up)"], ["진입가", x.entry, "var(--ink)"], ["손절가", x.stop, "var(--down)"]];
-  const gap = 44, at = rows.map(r => y(r[1]));
-  at[0] = Math.max(at[0], 18); at[2] = Math.min(at[2], H - 20);
-  at[1] = Math.min(Math.max(at[1], at[0] + gap), H - 20 - gap);
-  at[0] = Math.min(at[0], at[1] - gap); at[2] = Math.max(at[2], at[1] + gap);
-  rows.forEach(([k, v, color], i) => {
+  const at = [y(x.close), y(x.limit)];
+  at[1] = Math.min(Math.max(at[1], at[0] + 44), H - 18); at[0] = Math.min(Math.max(at[0], 18), at[1] - 44);
+  [["종가", x.close, "var(--ink)"], ["지정가", x.limit, "var(--up)"]].forEach(([k, v, color], i) => {
     s.append(svg("path", {d: `M${chart} ${y(v)}H${edge}L${edge + 10} ${at[i]}`, fill: "none", stroke: color, "stroke-width": 1.5}));
     s.append(svg("text", {class: "k", x: edge + 15, y: at[i] - 5, fill: "var(--muted)"}, k));
     s.append(svg("text", {class: "v", x: edge + 15, y: at[i] + 13, fill: color}, money(v)));
@@ -102,110 +106,98 @@ function plan(x, width) {
   return s;
 }
 
-/* 채택한 종목: 손절가와 목표가 사이에서 지금 어디쯤인지 */
-function track(a, last, width) {
-  const s = svg("svg", {class: "track", viewBox: `0 0 ${width} 62`, height: 62, role: "img",
-    "aria-label": `손절가 ${money(a.stop)}, 진입가 ${money(a.entry)}, 목표가 ${money(a.target)}`});
-  const at = v => Math.min(1, Math.max(0, (v - a.stop) / (a.target - a.stop))) * (width - 12) + 6;
-  s.append(svg("path", {d: `M6 24H${at(a.entry)}`, stroke: "var(--down)", "stroke-width": 4, opacity: .45}));
-  s.append(svg("path", {d: `M${at(a.entry)} 24H${width - 6}`, stroke: "var(--up)", "stroke-width": 4, opacity: .45}));
-  s.append(svg("path", {d: `M${at(a.entry)} 16V32`, stroke: "var(--ink)", "stroke-width": 1.5}));
-  if (last != null) s.append(svg("circle", {cx: at(last), cy: 24, r: 6, fill: "var(--ink)"}));
-  s.append(svg("text", {x: 0, y: 54, fill: "var(--down)"}, money(a.stop)));
-  s.append(svg("text", {x: Math.min(Math.max(at(a.entry), width * .43), width * .6), y: 54, fill: "var(--ink)", "text-anchor": "middle"}, "진입 " + money(a.entry)));
-  s.append(svg("text", {x: width, y: 54, fill: "var(--up)", "text-anchor": "end"}, money(a.target)));
-  return s;
-}
-
 function fact(label, value) { const e = el("span"); e.append(label + " "); e.append(el("b", "", value)); return e; }
 
-function row(x, width) {
-  const e = el("article", "stock"), top = el("div", "top"), sc = el("div", "score", "점수");
-  sc.append(el("b", "", x.score.toFixed(1)));
+function card(x, width) {
+  const e = el("article", "stock"), top = el("div", "top"), sc = el("div", "score", "2일 RSI"), me = id(x.ticker, data.asof);
+  sc.append(el("b", "", x.rsi.toFixed(1)));
   top.append(el("h2", "ticker", x.ticker), sc);
-  const signs = el("div", "signs");
-  signs.append(el("span", "", x.setup), ...x.warnings.map(w => el("span", "w", w)));
   const facts = el("div", "facts");
-  facts.append(fact("손익비", x.rr.toFixed(2) + "R"), fact("위험", pct(x.risk)));
   if (x.known) facts.append(fact("재무", `${x.passed}/${x.known}`));
   if (x.sector) facts.append(el("span", "", x.sector));
   const b = el("button", "pick"), foot = el("div", "foot");
-  const paint = () => { const on = has(x); b.setAttribute("aria-pressed", on); b.textContent = on ? "채택됨" : "채택"; };
-  b.onclick = () => {
-    if (has(x)) adopted = adopted.filter(a => !(a.ticker === x.ticker && a.asof === data.asof));
-    else adopted.unshift({ticker: x.ticker, name: x.name, asof: data.asof, entry: x.entry, target: x.target, stop: x.stop});
-    save(); paint(); counts();
-  };
+  const paint = () => { const on = picks.includes(me); b.setAttribute("aria-pressed", on); b.textContent = on ? "채택됨" : "채택"; };
+  b.onclick = () => { picks = picks.includes(me) ? picks.filter(p => p !== me) : [me, ...picks]; save(); paint(); counts(); };
   paint(); foot.append(facts, b);
-  e.append(top, el("div", "name", x.name), signs, plan(x, width), foot);
+  e.append(top, el("div", "name", x.name));
+  if (x.warnings.length) { const w = el("div", "signs"); w.append(...x.warnings.map(t => el("span", "w", t))); e.append(w); }
+  e.append(plan(x, width), foot);
   return e;
 }
 
-function mine(a, width) {
-  const e = el("article", "stock"), top = el("div", "top"), last = data.last[a.ticker];
-  top.append(el("h2", "ticker", a.ticker), el("div", "score", `${day(a.asof)} 채택`));
-  const facts = el("div", "facts"), foot = el("div", "foot");
-  if (last == null) facts.append(el("span", "", "최근 종가를 받지 못했습니다"));
-  else {
-    facts.append(fact("종가", money(last)), fact("진입가 대비", signed(last / a.entry - 1)));
-    if (last >= a.target) facts.append(el("b", "", "목표가 도달"));
-    if (last <= a.stop) facts.append(el("b", "", "손절가 이탈"));
-  }
-  const b = el("button", "pick quiet", "빼기");
-  b.onclick = () => { adopted = adopted.filter(z => z !== a); save(); draw(); };
-  foot.append(facts, b);
-  e.append(top, el("div", "name", a.name), track(a, last, width), foot);
+const STATE = {wait: "주문 중", miss: "미체결", hold: "보유 중", sell: "다음 시가에 매도"};
+
+function trade(x) {
+  const e = el("article", "trade"), done = x.status === "done";
+  const r = done ? x.ret : x.fill ? x.last / x.fill - 1 : null;
+  const state = el("div", "state " + (r == null ? "" : r >= 0 ? "gain" : "loss"), r == null ? STATE[x.status] : signed(r));
+  const when = done ? `${day(x.fill_date)} 매수, ${day(x.exit_date)} 매도` : x.fill ? `${day(x.fill_date)} 매수, ${STATE[x.status]}` : `${day(x.signal)} 신호`;
+  const much = done ? `${money(x.fill)}에서 ${money(x.exit)}` : x.fill ? `${money(x.fill)}에서 ${money(x.last)}` : `지정가 ${money(x.limit)}`;
+  e.append(el("h2", "ticker", x.ticker), state, el("div", "when" + (x.status === "sell" ? " now" : ""), when), el("div", "much", much));
   return e;
 }
 
-function counts() { $("t-list").textContent = `셋업 ${data.items.length}`; $("t-mine").textContent = `채택 ${adopted.length}`; }
+function summary() {
+  const done = log.filter(x => x.status === "done"), miss = log.filter(x => x.status === "miss").length, p = el("p", "sum");
+  if (!done.length) p.textContent = `아직 끝난 매매가 없습니다. 지금까지 신호 ${log.length}건, 미체결 ${miss}건입니다.`;
+  else p.append("끝난 매매 ", el("b", "", `${done.length}건`), ", 매매당 평균 ", el("b", "", signed(mean(done.map(x => x.ret)), 2)),
+    ", 같은 기간 SPY ", el("b", "", signed(mean(done.map(x => x.spy)), 2)), ", 승률 ", el("b", "", pct(done.filter(x => x.ret > 0).length / done.length, 0)),
+    `. 미체결은 ${miss}건입니다.`);
+  return p;
+}
+
+const chosen = () => log.filter(x => picks.includes(id(x.ticker, x.signal)));
+function counts() {
+  $("t-list").textContent = `신호 ${data.items.length}`;
+  $("t-mine").textContent = `채택 ${chosen().length}`;
+}
 
 function draw() {
-  const v = $("view"), width = v.clientWidth;
+  const v = $("view"), width = v.clientWidth, recent = a => [...a].reverse();
   counts();
-  $("t-list").setAttribute("aria-selected", tab === "list");
-  $("t-mine").setAttribute("aria-selected", tab === "mine");
-  v.setAttribute("aria-labelledby", tab === "list" ? "t-list" : "t-mine");
-  const items = tab === "list" ? data.items.map(x => row(x, width)) : adopted.map(a => mine(a, width));
-  if (!items.length) items.push(el("p", "empty", tab === "list"
-    ? "이날은 조건에 맞는 종목이 없습니다. 다음 장이 끝나면 다시 확인합니다."
-    : "셋업 탭에서 채택을 누르면 여기에 모이고, 매일 종가와 비교합니다."));
-  v.replaceChildren(...items);
+  for (const t of ["list", "mine", "log"]) $("t-" + t).setAttribute("aria-selected", tab === t);
+  v.setAttribute("aria-labelledby", "t-" + tab);
+  let out;
+  if (tab === "list") out = data.items.length ? data.items.map(x => card(x, width))
+    : [el("p", "empty", "이날은 조건에 맞는 종목이 없습니다. 다음 장이 끝나면 다시 확인합니다.")];
+  else if (tab === "mine") out = chosen().length ? recent(chosen()).map(trade)
+    : [el("p", "empty", "신호 탭에서 채택을 누르면 여기에 모이고, 체결과 매도 결과가 매일 갱신됩니다.")];
+  else out = [summary(), ...recent(log.filter(x => x.status !== "miss")).map(trade)];
+  v.replaceChildren(...out);
 }
 
 function note(text) { $("notes").append(el("p", "note", text)); }
+async function get(name) { const r = await fetch(name, {cache: "no-store"}); if (!r.ok) throw 0; return r.json(); }
 
 async function start() {
-  try {
-    const r = await fetch("data.json", {cache: "no-store"});
-    if (!r.ok) throw 0;
-    data = await r.json();
-  } catch {
+  try { data = await get("data.json"); if (!data.items.every(x => x.limit)) throw 0; }
+  catch {
+    data = null;
     $("title").textContent = "아직 스캔 결과가 없습니다";
     $("lede").textContent = "GitHub 저장소의 Actions에서 '매일 스캔'을 한 번 실행하세요.";
-    document.querySelector(".tabs").hidden = true; document.querySelector(".tabs").style.display = "none";
+    document.querySelector(".tabs").style.display = "none";
     return;
   }
-  $("title").textContent = `${day(data.asof)} 마감 셋업`;
-  $("lede").textContent = `${data.scanned.toLocaleString()}개 종목 중 ${data.found}개가 조건에 맞습니다.`
-    + (data.found > data.items.length ? ` 점수가 높은 ${data.items.length}개를 보여줍니다.` : "");
+  try { log = await get("log.json"); } catch {}
+  const n = data.items.length;
+  $("title").textContent = `${day(data.asof)} 마감 신호`;
+  $("lede").textContent = `S&P 500 ${data.scanned.toLocaleString()}개 종목 중 ${n ? n + "개가 과매도입니다." : "과매도 신호가 없습니다."}`;
+  note("아직 입증되지 않은 규칙을 시험하는 중입니다. 실제 돈이 아닌 모의 기록입니다.");
   const age = Math.floor((Date.now() - new Date(data.updated)) / 864e5);
-  if (age >= 4) note(`마지막 스캔이 ${age}일 전입니다. GitHub의 Actions에서 실행이 멈췄는지 확인하세요.`);
+  if (age >= 5) note(`마지막 스캔이 ${age}일 전입니다. GitHub의 Actions에서 실행이 멈췄는지 확인하세요.`);
   data.warnings.forEach(note);
   draw();
-  $("back").append(el("p", "", "진입가는 신호일 고가 돌파 가격이고, 다음 거래일 하루만 유효합니다. 참고 자료이며 투자 판단은 본인 책임입니다."));
+  $("back").append(el("h2", "", "규칙"),
+    el("p", "", "다음 거래일 하루만 지정가에 삽니다. 종가가 5일 평균을 넘으면 다음 날 시가에 팔고, 늦어도 10거래일 뒤에는 팝니다. 손절은 없습니다."),
+    el("p", "", "수익률은 편도 비용 0.1%를 뺀 값입니다. 참고 자료이며 투자 판단은 본인 책임입니다."));
   try {
-    const r = await fetch("backtest.json", {cache: "no-store"});
-    if (!r.ok) return;
-    const b = await r.json();
-    if (b.avg_r <= 0) note("이 규칙은 과거 5년 백테스트에서 손실이었습니다. 아래 성과를 먼저 확인하세요.");
-    $("back").prepend(el("h2", "", "이 규칙의 과거 성과"),
-      el("p", "", `${b.from.slice(0, 7)}부터 ${b.to.slice(0, 7)}까지 매매 ${b.trades.toLocaleString()}회, 승률 ${pct(b.win_rate)}, 매매당 평균 ${b.avg_r >= 0 ? "+" : ""}${b.avg_r.toFixed(2)}R. 평균 수익률은 ${signed(b.avg_return)}, 같은 날짜에 SPY를 보유했다면 ${signed(b.avg_spy)}입니다.`),
-      el("p", "", "지금 지수에 남아 있는 종목만으로 계산해 실제보다 좋게 나옵니다."));
+    const b = await get("backtest.json");
+    $("back").prepend(el("h2", "", "과거 성과"),
+      el("p", "", `${b.from.slice(0, 4)}년부터 ${b.to.slice(0, 4)}년까지 매매 ${b.trades.toLocaleString()}회, 매매당 평균 ${signed(b.avg_return, 2)}, 같은 기간 SPY ${signed(b.avg_spy, 2)}, 승률 ${pct(b.win_rate, 0)}. 가장 나쁜 매매는 ${signed(b.worst, 0)}였습니다.`),
+      el("p", "", `당시 편입 종목 중 시세가 남아 있는 ${pct(b.coverage, 0)}로 계산했습니다. 상장폐지된 종목이 빠져 실제보다 좋게 나올 수 있습니다.`));
   } catch {}
 }
-$("t-list").onclick = () => { tab = "list"; data && draw(); };
-$("t-mine").onclick = () => { tab = "mine"; data && draw(); };
+for (const t of ["list", "mine", "log"]) $("t-" + t).onclick = () => { tab = t; data && draw(); };
 let w = innerWidth;
 addEventListener("resize", () => { if (data && innerWidth !== w) { w = innerWidth; draw(); } });
 start();
