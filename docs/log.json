@@ -1,0 +1,38 @@
+[
+{
+"ticker": "LLY",
+"name": "Lilly (Eli)",
+"signal": "2026-12-21",
+"close": 1314.47,
+"limit": 1248.75,
+"rsi": 0.9,
+"status": "wait"
+},
+{
+"ticker": "ZBH",
+"name": "Zimmer Biomet",
+"signal": "2026-12-21",
+"close": 102.88,
+"limit": 97.74,
+"rsi": 2.7,
+"status": "wait"
+},
+{
+"ticker": "HAS",
+"name": "Hasbro",
+"signal": "2026-12-21",
+"close": 105.07,
+"limit": 99.82,
+"rsi": 2.7,
+"status": "wait"
+},
+{
+"ticker": "CLX",
+"name": "Clorox",
+"signal": "2026-12-21",
+"close": 104.45,
+"limit": 99.23,
+"rsi": 4.4,
+"status": "wait"
+}
+]
