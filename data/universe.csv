@@ -12,7 +12,6 @@ APD,Air Products,Materials,sp500
 ABNB,Airbnb,Consumer Discretionary,sp500
 AKAM,Akamai Technologies,Information Technology,sp500
 ALB,Albemarle Corporation,Materials,sp500
-ARE,Alexandria Real Estate Equities,Real Estate,sp500
 ALGN,Align Technology,Health Care,sp500
 ALLE,Allegion,Industrials,sp500
 LNT,Alliant Energy,Utilities,sp500
@@ -96,6 +95,7 @@ CF,CF Industries,Materials,sp500
 CRL,Charles River Laboratories,Health Care,sp500
 SCHW,Charles Schwab Corporation,Financials,sp500
 CHTR,Charter Communications,Communication Services,sp500
+LNG,Cheniere Energy,Energy,sp500
 CVX,Chevron Corporation,Energy,sp500
 CMG,Chipotle Mexican Grill,Consumer Discretionary,sp500
 CB,Chubb Limited,Financials,sp500
@@ -319,7 +319,6 @@ MPWR,Monolithic Power Systems,Information Technology,sp500
 MNST,Monster Beverage,Consumer Staples,sp500
 MCO,Moody's Corporation,Financials,sp500
 MS,Morgan Stanley,Financials,sp500
-MOS,Mosaic Company (The),Materials,sp500
 MSI,Motorola Solutions,Information Technology,sp500
 MSCI,MSCI,Financials,sp500
 NDAQ,"Nasdaq, Inc.",Financials,sp500
@@ -393,6 +392,7 @@ RVTY,Revvity,Health Care,sp500
 HOOD,Robinhood Markets,Financials,sp500
 RKT,Rocket Companies,Financials,sp500
 ROK,Rockwell Automation,Industrials,sp500
+ROIV,Roivant Sciences,Health Care,sp500
 ROL,"Rollins, Inc.",Industrials,sp500
 ROP,Roper Technologies,Information Technology,sp500
 ROST,Ross Stores,Consumer Discretionary,sp500

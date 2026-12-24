@@ -6,7 +6,7 @@
 "close": 1314.47,
 "limit": 1248.75,
 "rsi": 0.9,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "ZBH",
@@ -15,7 +15,7 @@
 "close": 102.88,
 "limit": 97.74,
 "rsi": 2.7,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "HAS",
@@ -24,7 +24,7 @@
 "close": 105.07,
 "limit": 99.82,
 "rsi": 2.7,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "CLX",
@@ -33,6 +33,6 @@
 "close": 104.45,
 "limit": 99.23,
 "rsi": 4.4,
-"status": "wait"
+"status": "miss"
 }
 ]
