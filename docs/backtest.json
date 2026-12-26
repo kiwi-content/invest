@@ -1,0 +1,104 @@
+{
+ "from": "2017-02-17",
+ "to": "2026-12-15",
+ "coverage": 0.916,
+ "trades": 802,
+ "win_rate": 0.6658,
+ "avg_return": 0.0168,
+ "avg_spy": 0.0094,
+ "t": 1.84,
+ "worst": -0.3655,
+ "avg_days": 5.0,
+ "by_year": {
+  "2017": {
+   "trades": 19,
+   "win_rate": 0.6316,
+   "avg_return": 0.0133,
+   "avg_spy": 0.002,
+   "t": 0.96,
+   "worst": -0.0964,
+   "avg_days": 5.0
+  },
+  "2018": {
+   "trades": 91,
+   "win_rate": 0.6044,
+   "avg_return": 0.0095,
+   "avg_spy": 0.0026,
+   "t": 1.33,
+   "worst": -0.1398,
+   "avg_days": 5.5
+  },
+  "2019": {
+   "trades": 57,
+   "win_rate": 0.6316,
+   "avg_return": 0.0074,
+   "avg_spy": 0.0124,
+   "t": -0.77,
+   "worst": -0.1541,
+   "avg_days": 5.5
+  },
+  "2020": {
+   "trades": 135,
+   "win_rate": 0.7185,
+   "avg_return": 0.0168,
+   "avg_spy": 0.0124,
+   "t": 1.46,
+   "worst": -0.3311,
+   "avg_days": 4.2
+  },
+  "2021": {
+   "trades": 110,
+   "win_rate": 0.8636,
+   "avg_return": 0.0402,
+   "avg_spy": 0.0132,
+   "t": 2.42,
+   "worst": -0.3655,
+   "avg_days": 4.2
+  },
+  "2022": {
+   "trades": 107,
+   "win_rate": 0.6075,
+   "avg_return": 0.0069,
+   "avg_spy": 0.0078,
+   "t": 0.22,
+   "worst": -0.1885,
+   "avg_days": 5.5
+  },
+  "2023": {
+   "trades": 30,
+   "win_rate": 0.5667,
+   "avg_return": 0.007,
+   "avg_spy": 0.015,
+   "t": -0.38,
+   "worst": -0.0786,
+   "avg_days": 5.8
+  },
+  "2024": {
+   "trades": 68,
+   "win_rate": 0.7353,
+   "avg_return": 0.0207,
+   "avg_spy": 0.0116,
+   "t": 0.62,
+   "worst": -0.2641,
+   "avg_days": 5.1
+  },
+  "2025": {
+   "trades": 74,
+   "win_rate": 0.6216,
+   "avg_return": 0.0204,
+   "avg_spy": 0.0125,
+   "t": 1.64,
+   "worst": -0.248,
+   "avg_days": 4.9
+  },
+  "2026": {
+   "trades": 111,
+   "win_rate": 0.5495,
+   "avg_return": 0.0122,
+   "avg_spy": 0.0039,
+   "t": -0.38,
+   "worst": -0.2021,
+   "avg_days": 5.6
+  }
+ }
+}
