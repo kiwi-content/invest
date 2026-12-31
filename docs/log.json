@@ -34,5 +34,41 @@
 "limit": 99.23,
 "rsi": 4.4,
 "status": "miss"
+},
+{
+"ticker": "CVNA",
+"name": "Carvana",
+"signal": "2026-12-30",
+"close": 78.02,
+"limit": 74.12,
+"rsi": 3.4,
+"status": "wait"
+},
+{
+"ticker": "EW",
+"name": "Edwards Lifesciences",
+"signal": "2026-12-30",
+"close": 104.26,
+"limit": 99.05,
+"rsi": 3.6,
+"status": "wait"
+},
+{
+"ticker": "VTRS",
+"name": "Viatris",
+"signal": "2026-12-30",
+"close": 19.12,
+"limit": 18.16,
+"rsi": 4.6,
+"status": "wait"
+},
+{
+"ticker": "RKT",
+"name": "Rocket Companies",
+"signal": "2026-12-30",
+"close": 14.61,
+"limit": 13.88,
+"rsi": 4.7,
+"status": "wait"
 }
 ]
