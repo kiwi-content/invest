@@ -42,7 +42,7 @@
 "close": 78.02,
 "limit": 74.12,
 "rsi": 3.4,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "EW",
@@ -51,7 +51,7 @@
 "close": 104.26,
 "limit": 99.05,
 "rsi": 3.6,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "VTRS",
@@ -60,7 +60,7 @@
 "close": 19.12,
 "limit": 18.16,
 "rsi": 4.6,
-"status": "wait"
+"status": "miss"
 },
 {
 "ticker": "RKT",
@@ -69,6 +69,276 @@
 "close": 14.61,
 "limit": 13.88,
 "rsi": 4.7,
+"status": "miss"
+},
+{
+"ticker": "TDY",
+"name": "Teledyne Technologies",
+"signal": "2026-12-31",
+"close": 653.41,
+"limit": 620.74,
+"rsi": 1.4,
+"status": "wait"
+},
+{
+"ticker": "MAS",
+"name": "Masco",
+"signal": "2026-12-31",
+"close": 74.57,
+"limit": 70.84,
+"rsi": 1.5,
+"status": "wait"
+},
+{
+"ticker": "EW",
+"name": "Edwards Lifesciences",
+"signal": "2026-12-31",
+"close": 103.63,
+"limit": 98.45,
+"rsi": 1.9,
+"status": "wait"
+},
+{
+"ticker": "ABNB",
+"name": "Airbnb",
+"signal": "2026-12-31",
+"close": 178.1,
+"limit": 169.2,
+"rsi": 1.9,
+"status": "wait"
+},
+{
+"ticker": "CVNA",
+"name": "Carvana",
+"signal": "2026-12-31",
+"close": 77.39,
+"limit": 73.52,
+"rsi": 2.1,
+"status": "wait"
+},
+{
+"ticker": "IR",
+"name": "Ingersoll Rand",
+"signal": "2026-12-31",
+"close": 82.15,
+"limit": 78.04,
+"rsi": 2.7,
+"status": "wait"
+},
+{
+"ticker": "LYV",
+"name": "Live Nation Entertainment",
+"signal": "2026-12-31",
+"close": 186.73,
+"limit": 177.39,
+"rsi": 2.8,
+"status": "wait"
+},
+{
+"ticker": "FTV",
+"name": "Fortive",
+"signal": "2026-12-31",
+"close": 63.3,
+"limit": 60.13,
+"rsi": 2.9,
+"status": "wait"
+},
+{
+"ticker": "PSA",
+"name": "Public Storage",
+"signal": "2026-12-31",
+"close": 316.56,
+"limit": 300.73,
+"rsi": 2.9,
+"status": "wait"
+},
+{
+"ticker": "BAX",
+"name": "Baxter International",
+"signal": "2026-12-31",
+"close": 25.48,
+"limit": 24.21,
+"rsi": 3.0,
+"status": "wait"
+},
+{
+"ticker": "VTRS",
+"name": "Viatris",
+"signal": "2026-12-31",
+"close": 19.05,
+"limit": 18.1,
+"rsi": 3.1,
+"status": "wait"
+},
+{
+"ticker": "RKT",
+"name": "Rocket Companies",
+"signal": "2026-12-31",
+"close": 14.38,
+"limit": 13.66,
+"rsi": 3.1,
+"status": "wait"
+},
+{
+"ticker": "HSIC",
+"name": "Henry Schein",
+"signal": "2026-12-31",
+"close": 83.75,
+"limit": 79.56,
+"rsi": 3.5,
+"status": "wait"
+},
+{
+"ticker": "SHW",
+"name": "Sherwin-Williams",
+"signal": "2026-12-31",
+"close": 333.03,
+"limit": 316.38,
+"rsi": 3.7,
+"status": "wait"
+},
+{
+"ticker": "SWK",
+"name": "Stanley Black & Decker",
+"signal": "2026-12-31",
+"close": 96.9,
+"limit": 92.06,
+"rsi": 3.7,
+"status": "wait"
+},
+{
+"ticker": "WAB",
+"name": "Wabtec",
+"signal": "2026-12-31",
+"close": 282.17,
+"limit": 268.06,
+"rsi": 3.7,
+"status": "wait"
+},
+{
+"ticker": "URI",
+"name": "United Rentals",
+"signal": "2026-12-31",
+"close": 1090.22,
+"limit": 1035.71,
+"rsi": 4.0,
+"status": "wait"
+},
+{
+"ticker": "EMR",
+"name": "Emerson Electric",
+"signal": "2026-12-31",
+"close": 159.45,
+"limit": 151.48,
+"rsi": 4.2,
+"status": "wait"
+},
+{
+"ticker": "PYPL",
+"name": "PayPal",
+"signal": "2026-12-31",
+"close": 54.48,
+"limit": 51.76,
+"rsi": 4.3,
+"status": "wait"
+},
+{
+"ticker": "EXR",
+"name": "Extra Space Storage",
+"signal": "2026-12-31",
+"close": 154.52,
+"limit": 146.79,
+"rsi": 4.4,
+"status": "wait"
+},
+{
+"ticker": "FAST",
+"name": "Fastenal",
+"signal": "2026-12-31",
+"close": 50.83,
+"limit": 48.29,
+"rsi": 4.5,
+"status": "wait"
+},
+{
+"ticker": "GE",
+"name": "GE Aerospace",
+"signal": "2026-12-31",
+"close": 340.96,
+"limit": 323.91,
+"rsi": 4.6,
+"status": "wait"
+},
+{
+"ticker": "STE",
+"name": "Steris",
+"signal": "2026-12-31",
+"close": 245.59,
+"limit": 233.31,
+"rsi": 4.6,
+"status": "wait"
+},
+{
+"ticker": "TXN",
+"name": "Texas Instruments",
+"signal": "2026-12-31",
+"close": 283.62,
+"limit": 269.44,
+"rsi": 4.6,
+"status": "wait"
+},
+{
+"ticker": "DOC",
+"name": "Healthpeak Properties",
+"signal": "2026-12-31",
+"close": 20.08,
+"limit": 19.08,
+"rsi": 4.6,
+"status": "wait"
+},
+{
+"ticker": "TEL",
+"name": "TE Connectivity",
+"signal": "2026-12-31",
+"close": 211.1,
+"limit": 200.55,
+"rsi": 4.7,
+"status": "wait"
+},
+{
+"ticker": "BLK",
+"name": "BlackRock",
+"signal": "2026-12-31",
+"close": 1104.59,
+"limit": 1049.36,
+"rsi": 4.7,
+"status": "wait"
+},
+{
+"ticker": "GPN",
+"name": "Global Payments",
+"signal": "2026-12-31",
+"close": 86.5,
+"limit": 82.17,
+"rsi": 4.8,
+"status": "wait"
+},
+{
+"ticker": "ARES",
+"name": "Ares Management",
+"signal": "2026-12-31",
+"close": 126.26,
+"limit": 119.95,
+"rsi": 4.9,
+"status": "wait"
+},
+{
+"ticker": "TDG",
+"name": "TransDigm Group",
+"signal": "2026-12-31",
+"close": 1263.37,
+"limit": 1200.2,
+"rsi": 4.9,
 "status": "wait"
 }
 ]
